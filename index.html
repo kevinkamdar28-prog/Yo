@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Solar System</title>
+  <style>
+    body {
+      margin: 0;
+      background-color: black;
+      overflow: hidden;
+      color: white;
+      font-family: Arial, sans-serif;
+    }
+  </style>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+
+<script>
+  // Scene
+  const scene = new THREE.Scene();
+
+  // Camera
+  const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 2000);
+  camera.position.set(0, 120, 300);
+
+  // Renderer
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setClearColor(0x000000);
+  document.body.appendChild(renderer.domElement);
+
+  // Light
+  const light = new THREE.PointLight(0xffffff, 2, 2000);
+  scene.add(light);
+
+  // Sun
+  const sunGeo = new THREE.SphereGeometry(20, 32, 32);
+  const sunMat = new THREE.MeshBasicMaterial({ color: 0xFDB813 });
+  const sun = new THREE.Mesh(sunGeo, sunMat);
+  scene.add(sun);
+
+  // Planet data (fixed & colored)
+  const planets = [
+    { name: "Mercury", size: 3, distance: 35, speed: 0.04, color: 0xb2b2b2 },
+    { name: "Venus", size: 5, distance: 55, speed: 0.03, color: 0xe3c16f },
+    { name: "Earth", size: 6, distance: 75, speed: 0.02, color: 0x2f85f5 },
+    { name: "Mars", size: 4, distance: 95, speed: 0.018, color: 0xff5533 },
+
+    // FIXED JUPITER (this was causing the blank screen)
+    { name: "Jupiter", size: 15, distance: 150, speed: 0.01, color: 0xD2B48C },
+
+    { name: "Saturn", size: 12, distance: 190, speed: 0.008, color: 0xE8D8A6 },
+    { name: "Uranus", size: 10, distance: 230, speed: 0.006, color: 0x7FFFD4 },
+    { name: "Neptune", size: 9, distance: 270, speed: 0.005, color: 0x4169E1 }
+  ];
+
+  const planetMeshes = [];
+
+  // Create planets
+  planets.forEach(p => {
+    const geo = new THREE.SphereGeometry(p.size, 32, 32);
+    const mat = new THREE.MeshStandardMaterial({ color: p.color });
+    const mesh = new THREE.Mesh(geo, mat);
+
+    mesh.position.x = p.distance;
+    scene.add(mesh);
+
+    // store info
+    planetMeshes.push({
+      mesh,
+      speed: p.speed,
+      distance: p.distance,
+      angle: Math.random() * Math.PI * 2
+    });
+  });
+
+  // Animation
+  function animate() {
+    requestAnimationFrame(animate);
+
+    sun.rotateY(0.002);
+
+    planetMeshes.forEach(p => {
+      p.angle += p.speed;
+      p.mesh.position.x = Math.cos(p.angle) * p.distance;
+      p.mesh.position.z = Math.sin(p.angle) * p.distance;
+    });
+
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  // Resize
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+</script>
+
+</body>
+</html>
